@@ -88,9 +88,9 @@ fmt_cpu(){
 fmt_duration(){
   local s="${1:-0}"
   if [[ $s -lt 60 ]]; then echo "${s}s"
-  elif [[ $s -lt 3600 ]]; then echo "$((s/60))м"
-  elif [[ $s -lt 86400 ]]; then echo "$((s/3600))ч $((s%3600/60))м"
-  else echo "$((s/86400))д $((s%86400/3600))ч"; fi
+  elif [[ $s -lt 3600 ]]; then echo "$((s/60))m"
+  elif [[ $s -lt 86400 ]]; then echo "$((s/3600))h $((s%3600/60))m"
+  else echo "$((s/86400))d $((s%86400/3600))h"; fi
 }
 
 short_addr(){
@@ -135,9 +135,9 @@ fetch_resources_summary(){
   [[ "$tot_gpu" != "0" ]] && gpu_seg=" · ${tot_gpu}× GPU"
   local per_day_usd=""
   if [[ "$denom" == "uact" ]]; then
-    per_day_usd=$(awk -v p="$price_total" 'BEGIN{printf "~$%.2f/день", p*14400/1e6}')
+    per_day_usd=$(awk -v p="$price_total" 'BEGIN{printf "~$%.2f/day", p*14400/1e6}')
   elif [[ "$denom" == "uakt" ]]; then
-    per_day_usd=$(awk -v p="$price_total" 'BEGIN{printf "~$%.2f/день", p*14400/1e6*0.61}')
+    per_day_usd=$(awk -v p="$price_total" 'BEGIN{printf "~$%.2f/day", p*14400/1e6*0.61}')
   fi
   echo "${cpu_h} · ${mem_h} RAM · ${stor_h} SSD${gpu_seg}|${price_total}|${denom}|${per_day_usd}"
 }
@@ -177,13 +177,13 @@ while IFS= read -r LID; do
   REAL_PRICE_INT=$(awk -v p="$REAL_PRICE" 'BEGIN{printf "%.0f", p}')
   PER_DAY_REAL=""
   if [[ "$REAL_DENOM" == "uact" ]]; then
-    PER_DAY_REAL=$(awk -v p="$REAL_PRICE" 'BEGIN{printf "~\$%.2f/день", p*14400/1e6}')
+    PER_DAY_REAL=$(awk -v p="$REAL_PRICE" 'BEGIN{printf "~\$%.2f/day", p*14400/1e6}')
   elif [[ "$REAL_DENOM" == "uakt" ]]; then
-    PER_DAY_REAL=$(awk -v p="$REAL_PRICE" 'BEGIN{printf "~\$%.2f/день", p*14400/1e6*0.61}')
+    PER_DAY_REAL=$(awk -v p="$REAL_PRICE" 'BEGIN{printf "~\$%.2f/day", p*14400/1e6*0.61}')
   fi
-  tg_send "🟢 *Новая аренда*
+  tg_send "🟢 *New lease*
 ${RES_LINE}
-Цена: ${PER_DAY_REAL}
+Price: ${PER_DAY_REAL}
 Tenant: \`$TENANT_SHORT\`
 DSEQ: \`$DSEQ\`"
   WIN_COUNT_24H=$((WIN_COUNT_24H + 1))
@@ -228,12 +228,12 @@ while IFS= read -r LID; do
     SECS=$((BLOCKS * 6))
     DUR=$(fmt_duration "$SECS")
   fi
-  MSG="🔴 *Аренда закончилась*
+  MSG="🔴 *Lease closed*
 ${RES_LINE}"
   [[ -n "$DUR" ]] && MSG="$MSG
-Длительность: ${DUR}"
+Duration: ${DUR}"
   [[ -n "$EARNED" ]] && MSG="$MSG
-Заработано: ${EARNED}"
+Earned: ${EARNED}"
   MSG="$MSG
 Tenant: \`$TENANT_SHORT\`
 DSEQ: \`$DSEQ\`"
@@ -253,8 +253,8 @@ if [[ "$DELTA" -gt "${BALANCE_CHECK_EVERY:-300}" ]]; then
     LBA_DELTA=$((NOW - LAST_LOW_BAL_ALERT))
     if [[ "$LBA_DELTA" -gt 7200 ]]; then
       AKT_HUMAN=$(awk -v u="$AKT_UAKT" 'BEGIN{printf "%.4f", u/1e6}')
-      tg_send "⚠️ *Низкий AKT баланс*: ${AKT_HUMAN} AKT (порог 5)
-Провайдер может остаться без газа. Запусти burn-act или пополни AKT."
+      tg_send "⚠️ *Low AKT balance*: ${AKT_HUMAN} AKT (threshold 5)
+Provider may run out of gas. Run burn-act or top up AKT."
       LAST_LOW_BAL_ALERT=$NOW
     fi
   fi
@@ -288,9 +288,9 @@ if [[ "$HR" == "${SUMMARY_HOUR:-9}" && "$LAST_SUMMARY_DAY" != "$TODAY" ]]; then
     [[ "${DIFF_AKT:0:1}" != "-" ]] && SIGN_AKT="+"
     SIGN_USD=""
     [[ "${DIFF_USD:0:1}" != "-" ]] && SIGN_USD="+"
-    EARNED_LINE="Заработано за сутки: ${DIFF_ACT} ACT, ${DIFF_AKT} AKT (≈ \$${DIFF_USD})"
+    EARNED_LINE="Earned (24h): ${DIFF_ACT} ACT, ${DIFF_AKT} AKT (≈ \$${DIFF_USD})"
   else
-    EARNED_LINE="Заработано за сутки: первая сводка, baseline сохранён"
+    EARNED_LINE="Earned (24h): first summary, baseline saved"
   fi
   TOTAL_USD=$(awk -v ac="${ACT:-0}" -v ak="${AKT:-0}" 'BEGIN{printf "%.2f", ac/1e6 + ak/1e6*0.605}')
   # Active leases listing — fetch from chain
@@ -321,17 +321,17 @@ if [[ "$HR" == "${SUMMARY_HOUR:-9}" && "$LAST_SUMMARY_DAY" != "$TODAY" ]]; then
       L_PER_DAY=$(awk -v p="$L_RATE" 'BEGIN{printf "\$%.2f", p*14400/1e6*0.605}')
     fi
     LEASES_LIST="${LEASES_LIST}
-• ${L_RES_LINE} — с ${START_DATE} (${DAYS_F} дн) · ${L_PER_DAY}/день"
+• ${L_RES_LINE} — since ${START_DATE} (${DAYS_F}d) · ${L_PER_DAY}/day"
   done < <(echo "$LEASES_JSON" | jq -c '.leases[]?' 2>/dev/null)
   [[ -z "$LEASES_LIST" ]] && LEASES_LIST="
-(нет активных)"
-  tg_send "📊 *Сводка за сутки* — $TODAY
+(none)"
+  tg_send "📊 *Daily summary* — $TODAY
 $EARNED_LINE
-На счету: *$ACT_H ACT* + *$AKT_H AKT* (≈ \$$TOTAL_USD)
-Новых аренд: *$WIN_COUNT_24H*
-Закрыто: *$CLOSE_COUNT_24H*
+Balance: *$ACT_H ACT* + *$AKT_H AKT* (≈ \$$TOTAL_USD)
+New leases: *$WIN_COUNT_24H*
+Closed: *$CLOSE_COUNT_24H*
 
-*Текущие аренды:*${LEASES_LIST}"
+*Active leases:*${LEASES_LIST}"
   # Save current balances as new yesterday baseline
   YESTERDAY_ACT="${ACT:-0}"
   YESTERDAY_AKT="${AKT:-0}"

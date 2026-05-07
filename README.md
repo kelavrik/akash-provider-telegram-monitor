@@ -5,32 +5,32 @@ A lightweight, **read-only** watcher that turns your Akash Network provider's ac
 Instead of refreshing dashboards, you get a message the moment a tenant rents your hardware, when they leave, how much you earned, and a daily revenue/inventory summary.
 
 ```
-🟢 Новая аренда
+🟢 New lease
 4 CPU · 8 GB RAM · 100 GB SSD · 1× GPU
-Цена: ~$15.20/день
+Price: ~$15.20/day
 Tenant: akash1abc12...xyz789
 DSEQ: 26715531
 ```
 
 ```
-🔴 Аренда закончилась
+🔴 Lease closed
 4 CPU · 8 GB RAM · 100 GB SSD · 1× GPU
-Длительность: 2ч 13м
-Заработано: $1.40
+Duration: 2h 13m
+Earned: $1.40
 Tenant: akash1abc12...xyz789
 DSEQ: 26715531
 ```
 
 ```
-📊 Сводка за сутки — 2026-05-08
-Заработано за сутки: 1.4500 ACT, 0.7200 AKT (≈ +$1.89)
-На счету: 127.81 ACT + 158.88 AKT (≈ $223.93)
-Новых аренд: 6
-Закрыто: 4
+📊 Daily summary — 2026-05-08
+Earned (24h): 1.4500 ACT, 0.7200 AKT (≈ +$1.89)
+Balance: 127.81 ACT + 158.88 AKT (≈ $223.93)
+New leases: 6
+Closed: 4
 
-Текущие аренды:
-• 2 CPU · 4 GB RAM · 16 GB SSD — с 05.05 (3.0 дн) · $9.26/день
-• 2 CPU · 2 GB RAM · 4 GB SSD — с 18.04 (20.0 дн) · $0.10/день
+Active leases:
+• 2 CPU · 4 GB RAM · 16 GB SSD — since 05.05 (3.0d) · $9.26/day
+• 2 CPU · 2 GB RAM · 4 GB SSD — since 18.04 (20.0d) · $0.10/day
 ```
 
 ---
