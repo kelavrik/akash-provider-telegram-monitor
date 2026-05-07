@@ -1,0 +1,9 @@
+[Unit]
+Description=Akash Provider Telegram Monitor (oneshot)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/akash-monitor/watch.sh
+User=root
+Nice=10

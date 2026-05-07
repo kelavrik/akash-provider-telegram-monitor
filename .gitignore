@@ -1,0 +1,12 @@
+# Real config and state — must NEVER be committed (contains bot token, etc.)
+config.env
+state.env
+*.log
+seen-leases.txt
+
+# OS / editor noise
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
